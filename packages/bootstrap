@@ -1,45 +1,42 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
+PACKAGES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo 'Installing brew'
-if ! type brew &>/dev/null; then
-  ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+if ! command -v brew &>/dev/null; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
+for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  [[ -x $brew_path ]] && eval "$("$brew_path" shellenv)" && break
+done
 
 brew update
-brew upgrade --all
+brew upgrade
 
-source brew_config.sh
+# shellcheck source=packages/brew_config.sh
+source "${PACKAGES_DIR}/brew_config.sh"
 
 echo 'Installing packages'
 for tap in "${taps[@]}"; do
   brew tap "$tap"
 done
 
-for package in "${packages[@]}"; do
-  brew install "$package"
-done
-
-for cask in "${casks[@]}"; do
-  brew install --cask "$cask"
-done
-
+brew install "${packages[@]}"
+brew install --cask "${casks[@]}"
 brew cleanup
-brew cask cleanup
 
 echo 'Setting up bash'
-echo '/usr/local/bin/bash' | sudo tee -a /etc/shells
-chsh -s /usr/local/bin/bash
+brew_bash="$(brew --prefix)/bin/bash"
+grep -qxF "$brew_bash" /etc/shells || echo "$brew_bash" | sudo tee -a /etc/shells
+[[ $SHELL == "$brew_bash" ]] || chsh -s "$brew_bash"
 
 echo 'Adding ssh key'
-ssh_folder="$HOME"/.ssh
-[[ -d "$ssh_folder" ]] || mkdir -p "$ssh_folder"
-
-if [[ ! -f "$ssh_folder"/id_rsa ]]; then
-  ssh-keygen -N "" -f "$ssh_folder"/id_rsa
+mkdir -p "${HOME}/.ssh"
+if [[ ! -f ${HOME}/.ssh/id_ed25519 ]]; then
+  ssh-keygen -t ed25519 -f "${HOME}/.ssh/id_ed25519"
 fi
 
-echo 'Setting sane defaults'
-#./set_sane_defaults.sh
-
 echo 'Setting up dotfiles'
-../bin/install_dotfiles
+"${PACKAGES_DIR}/../install_dotfiles.bash"

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 alias colors='printf "\e[%dm%d dark\e[0m  \e[%d;1m%d bold\e[0m\n" {30..37}{,,,}' # Show possible shell colors
 
@@ -24,8 +24,8 @@ function timer() { # takes number of hours and minutes + message and notifies yo
     return 1
   fi
 
-  (nohup terminal-notifier -title "Timer: $message" -message "Waiting for ${time_hm}" >/dev/null &)
-  (nohup sleep "$seconds" >/dev/null && terminal-notifier -title "${time_hm} has passed" -sound default -message "$message" &)
+  notification "Timer: $message" "Waiting for ${time_hm}"
+  (sleep "$seconds" && notification "${time_hm} has passed" "$message" &)
 }
 
 function notification() { # Notification for osx only atm

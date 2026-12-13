@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 if type kubectl &>/dev/null; then
   alias k='kubectl' # Run kubectl

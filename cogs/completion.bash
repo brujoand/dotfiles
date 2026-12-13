@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 _expand_alias() {
   local alias_name alias_definition

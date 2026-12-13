@@ -1,18 +1,31 @@
+# shellcheck shell=bash
 # Exports
-GIT_PS1_SHOWDIRTYSTATE=1
-GIT_PS1_SHOWUNPUSHED=1
-JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
 export GOPATH="$HOME/opt/go"
 export GOBIN="${GOPATH}/bin"
 
+# Load bash-completion before any cog registers completions
+if ! declare -F _init_completion &>/dev/null; then
+  for completion in \
+    /usr/share/bash-completion/bash_completion \
+    /etc/bash_completion \
+    /opt/homebrew/share/bash-completion/bash_completion \
+    /usr/local/share/bash-completion/bash_completion; do
+    if [[ -r $completion ]]; then
+      source "$completion"
+      break
+    fi
+  done
+  unset completion
+fi
+
 # Make less more awesome
-LESS_TERMCAP_mb=$'\E[01;31m'    # begin blinking
-LESS_TERMCAP_md=$'\E[0;34m'     # begin bold
-LESS_TERMCAP_me=$'\E[0m'        # end bold
-LESS_TERMCAP_so=$'\E[01;40;33m' # begin standout mode
-LESS_TERMCAP_se=$'\E[0m'        # end standout mode
-LESS_TERMCAP_us=$'\E[0;36m'     #begin underline
-LESS_TERMCAP_ue=$'\E[0m'        # end underline
+export LESS_TERMCAP_mb=$'\E[01;31m'    # begin blinking
+export LESS_TERMCAP_md=$'\E[0;34m'     # begin bold
+export LESS_TERMCAP_me=$'\E[0m'        # end bold
+export LESS_TERMCAP_so=$'\E[01;40;33m' # begin standout mode
+export LESS_TERMCAP_se=$'\E[0m'        # end standout mode
+export LESS_TERMCAP_us=$'\E[0;36m'     #begin underline
+export LESS_TERMCAP_ue=$'\E[0m'        # end underline
 
 if [[ $COLORTERM == gnome-* && $TERM == xterm ]] && infocmp gnome-256color >/dev/null 2>&1; then
   export TERM='gnome-256color'
@@ -42,10 +55,17 @@ export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export LC_CTYPE=en_US.UTF-8
 
-[[ -d $HOME/bin ]] && PATH=$HOME/bin:$PATH
-PATH=$PATH:$DOTFILES/bin
-PATH=$PATH:/usr/local/sbin
-PATH=$PATH:$GOPATH/bin
+function _path_prepend() {
+  [[ -d $1 && ":${PATH}:" != *":$1:"* ]] && PATH="$1:${PATH}"
+}
+
+function _path_append() {
+  [[ -d $1 && ":${PATH}:" != *":$1:"* ]] && PATH="${PATH}:$1"
+}
+
+_path_prepend "${HOME}/bin"
+_path_append /usr/local/sbin
+_path_append "$GOBIN"
 
 shopt -s nocaseglob # Case-insensitive globbing (used in pathname expansion)
 shopt -s cdspell    # Autocorrect typos in path names when using `cd`
@@ -89,9 +109,9 @@ function _pvar() { # case-incensitive tab-completion for pvar
   vars=$(compgen -A variable | grep -v '^_')
 
   if [[ -z $cur ]]; then
-    COMPREPLY=($(compgen -W "$vars"))
+    mapfile -t COMPREPLY < <(compgen -W "$vars")
   else
-    COMPREPLY=($(grep -i ^"$cur" <(echo "${vars}")))
+    mapfile -t COMPREPLY < <(grep -i "^${cur}" <<<"$vars")
   fi
 }
 complete -F _pvar pvar

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 if type flux &>/dev/null; then
   alias f='flux' # Run flux cli

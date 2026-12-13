@@ -1,7 +1,7 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
-alias json_pp='python -mjson.tool' # PrettyPrint json
-alias xml_pp='xmllint --format -'  # PrettyPrint xml
+alias json_pp='python3 -m json.tool' # PrettyPrint json
+alias xml_pp='xmllint --format -'    # PrettyPrint xml
 
 alias strip='tr -d "\040\011\012\015"' # Remove spaces, newlines and tabs
 
