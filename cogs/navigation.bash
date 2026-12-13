@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 alias dirstat='find . -type f -not -path ".git/*" | sed "s/.*\.\(.*\)/\1/p" | grep -v "/" | sort | uniq -c | sort' # Show most common files in dir
 alias top15='cut -d " " -f 1 ~/.bash_history | sort | uniq -c | sort -n |  sed "s/^ *[0-9]* //" | tail -n 15'      # Show your top 15 bash commands
@@ -7,28 +7,25 @@ _SRC_MAX_DEPTH="${_SRC_MAX_DEPTH:-5}"
 
 function b() { # cd to a folder in current path
   if ! command -v fzf >/dev/null 2>&1; then
-    echo "fzf is required but not installed. Run 'mise install' to install dependencies."
+    echo "fzf is required but not installed"
     return 1
   fi
 
   local dir
-  dir=$(_b | tac | fzf)
+  dir=$(_b | fzf)
   if [[ -n $dir ]]; then
     cd "${dir}" || return 1
   fi
 }
 
-function _b() { # generate list of sub paths to current path
+function _b() { # list parent paths of the current path, root first
   local path=${PWD%/*}
+  local paths=()
   while [[ $path ]]; do
-    if [[ ${path##*/} == "$1" ]]; then
-      cd "$path" || return 1
-      break
-    else
-      printf '%s\n' "$path"
-      path=${path%/*}
-    fi
+    paths=("$path" "${paths[@]}")
+    path=${path%/*}
   done
+  [[ ${#paths[@]} -gt 0 ]] && printf '%s\n' "${paths[@]}"
 }
 
 function backto() { # Go back to folder in path
@@ -48,16 +45,16 @@ function _backto() { # completion for backto
   _get_comp_words_by_ref cur
   all=$(cut -c 2- <<<"${PWD%/*}" | tr '/' '\n')
   if [[ -z $cur ]]; then
-    COMPREPLY=($(compgen -W "$all"))
+    mapfile -t COMPREPLY < <(compgen -W "$all")
   else
-    COMPREPLY=($(grep -i "^$cur" <(echo "${all}") | sort -u))
+    mapfile -t COMPREPLY < <(grep -i "^${cur}" <<<"$all" | sort -u)
   fi
 }
 complete -o nospace -F _backto backto
 
 function s() { # use fzf to cd into src dir
   if ! command -v fzf >/dev/null 2>&1; then
-    echo "fzf is required but not installed. Run 'mise install' to install dependencies."
+    echo "fzf is required but not installed"
     return 1
   fi
 
@@ -85,7 +82,7 @@ function src() { # cd into $SRC
 }
 
 function _src() { # completion for src
-  local cur temp_compreply dir
+  local cur dir
 
   _get_comp_words_by_ref cur
   dir=$SRC_DIR/
@@ -94,7 +91,7 @@ function _src() { # completion for src
     cur=${dir}${cur}
   fi
 
-  temp_compreply=$(compgen -d "${cur}")
-  COMPREPLY=(${temp_compreply[*]//$dir/})
+  mapfile -t COMPREPLY < <(compgen -d -- "$cur")
+  COMPREPLY=("${COMPREPLY[@]#"$dir"}")
 }
 complete -o nospace -S "/" -F _src src

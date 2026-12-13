@@ -1,18 +1,8 @@
 [tools]
-# Shell linting and formatting tools
-shellcheck = "latest"
-shfmt = "latest"
-
-# Security scanning
-gitleaks = "latest"
-
-# General development tools
-pre-commit = "latest"
-
-# Required by dotfiles cogs
-fzf = "latest"
-neovim = "latest"
+shellcheck = "0.11.0"
+shfmt = "3.12.0"
+gitleaks = "8.30.1"
+pre-commit = "4.7.0"
 
 [env]
-# Ensure tools are available in PATH
 _.path = ["{{ config_root }}/bin"]

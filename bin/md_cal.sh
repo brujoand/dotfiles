@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
+PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
+
 today=$(date +%d)
 today=${today#0}
 
-line_count=0
-
-cal_output=$(/usr/local/bin/gcal --disable-highlighting --starting-day=1)
+cal_output=$(gcal --disable-highlighting --starting-day=1)
 printf '%s\n' '|M|T|W|T|F|S|S|'
 printf '%s\n' '|-|-|-|-|-|-|-|'
 tail -n +4 <<<"$cal_output" |

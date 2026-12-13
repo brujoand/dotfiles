@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+# shellcheck shell=bash
 
 export TDY_PATH="$HOME/Documents/tdy"
 export NTS_PATH="$HOME/Documents/nts"
@@ -17,7 +17,7 @@ function tdy() { # The today todo list
   tdy_folder="${TDY_PATH}/${category}"
   tdy_current_file="${tdy_folder}/$(date +'%Y/%m/%Y.%m.%d').md"
   tdy_current_folder="${tdy_current_file%/*}"
-  tdy_previous_file=$(find "$tdy_folder" -type f -exec stat -c "%m %N" {} \; | sort -nr | cut -d "'" -f 2 | head -n 1)
+  tdy_previous_file=$(find "$tdy_folder" -type f -name '*.md' 2>/dev/null | sort | tail -n 1)
 
   mkdir -p "${tdy_current_folder}"
 
@@ -38,7 +38,7 @@ function tdy() { # The today todo list
 
 function _nts_open() {
   if ! command -v fzf >/dev/null 2>&1; then
-    echo "fzf is required but not installed. Run 'mise install' to install dependencies."
+    echo "fzf is required but not installed"
     return 1
   fi
 
@@ -49,7 +49,7 @@ function _nts_open() {
 
   local search_dir="$NTS_PATH"
   local result
-  result=$(find "$search_dir" -type f -maxdepth 4 -name '*.md' -o -name '*.dot' | sed -e "s|${search_dir}\/||g" | fzf --border --height 20)
+  result=$(find "$search_dir" -maxdepth 4 -type f \( -name '*.md' -o -name '*.dot' \) | sed -e "s|${search_dir}\/||g" | fzf --border --height 20)
   local path="${search_dir}/${result}"
   if [[ -n $result ]]; then
     $EDITOR "$path" || return 1
@@ -239,7 +239,7 @@ _nts() {
     words=()
   fi
 
-  COMPREPLY=($(compgen -W "${words[*]}" -- "$cur"))
+  mapfile -t COMPREPLY < <(compgen -W "${words[*]}" -- "$cur")
 }
 
 complete -F _nts nts

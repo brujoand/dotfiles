@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 export GIT_PS1_SHOWDIRTYSTATE=1
 export GIT_PS1_SHOWUNPUSHED=1
@@ -15,15 +15,16 @@ complete -o default -F _alias_completion_wrapper gp
 alias gwho='git log | sed -n "s/Author: \(.*\) <.*/\1/p" | sort | uniq -c | sort -nr | head' # Show most active commiters
 alias gpb='git push -u origin $(git symbolic-ref HEAD | sed -e "s,.*/\(.*\),\1,")'           # Push changes to current branch
 alias gg='git grep -n'
-alias gc='git clone'
+alias gcl='git clone' # Git clone
 alias gcb='git co "$(git branch -a | sed "s/  //" | grep -v "^*" | fzf)"'
 
 function gshow() { # git show commits from search filter
-  filter=$1
+  local filter=$1
+  local commits
   if [[ -n $filter ]]; then
-    commits=$(git log --pretty=format:'%h - %s' --reverse | grep -i "$filter" | cut -d ' ' -f 1 | tr '\n' ' ')
-    if [[ -n $commits ]]; then
-      git show "$commits"
+    mapfile -t commits < <(git log --pretty=format:'%h - %s' --reverse | grep -i "$filter" | cut -d ' ' -f 1)
+    if [[ ${#commits[@]} -gt 0 ]]; then
+      git show "${commits[@]}"
     else
       echo 'Sorry, no commits match that filter'
     fi

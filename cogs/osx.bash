@@ -1,11 +1,7 @@
+# shellcheck shell=bash
 # osx specific stuff
 if [[ "$(uname)" != "Darwin" ]]; then
   return 0
-fi
-
-if [ -f "$(brew --prefix)/share/bash-completion/bash_completion" ]; then
-  # shellcheck source=/dev/null
-  . "$(brew --prefix)/share/bash-completion/bash_completion"
 fi
 
 alias bump='brew upgrade && brew upgrade --cask'
@@ -16,7 +12,7 @@ function _complete_ssh_hosts() { # ssh tab-completion sux on osx.
   known=$(cut -d ' ' -f 1 ~/.ssh/known_hosts | sed -e s/,.*//g | sed 's/\[\(.*\)\].*/\1/' | sort -u)
   defined=$([[ -f $HOME/.ssh/config ]] && sed -n 's/^Host \(.*\)/\1/p' ~/.ssh/config)
   comp_ssh_hosts="$defined\n$known"
-  COMPREPLY=($(compgen -W "${comp_ssh_hosts}" -- "$cur"))
+  mapfile -t COMPREPLY < <(compgen -W "${comp_ssh_hosts}" -- "$cur")
 }
 
 function status() { # Display system status

@@ -2,13 +2,19 @@
 fail_fast: false
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.0.1
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: mixed-line-ending
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
   - repo: https://github.com/Lucas-C/pre-commit-hooks
-    rev: v1.1.10
+    rev: v1.5.6
     hooks:
       - id: remove-crlf
       - id: remove-tabs
@@ -16,27 +22,23 @@ repos:
     rev: 0.2.0
     hooks:
       - id: fix-smartquotes
-  - repo: https://github.com/zricethezav/gitleaks
-    rev: v8.18.4
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
     hooks:
       - id: gitleaks
-  - repo: https://github.com/koalaman/shellcheck-precommit
-    rev: v0.10.0
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
-        files: '\.bash$|install_dotfiles\.bash'
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.10.0-1
+    rev: v3.15.0-1
     hooks:
       - id: shfmt
         args: [-w, -s, -i, '2']
-        files: '\.bash$|install_dotfiles\.bash'
-
   - repo: local
     hooks:
       - id: bash-syntax
         name: Check bash syntax
         entry: bash -n
         language: system
-        files: '\.bash$|install_dotfiles\.bash'
-        types: [text]
+        types: [shell]

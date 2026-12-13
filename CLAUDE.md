@@ -21,13 +21,14 @@ an image on pushes to `master` and on a daily cron.
 
 ## Architecture
 
-- `cogs/` — 17 sourced bash modules, one per topic: `git`, `k8s`, `flux`, `java`,
-  `tmux`, `neovim`, `network`, `osx`, `linux`, `security`, `text`, `navigation`,
-  `completion`, `env`, `gtd`, `mgr`, `leftovers`
-- `bin/` — standalone scripts (`brew_update.sh`, `md_cal.sh`, `weather_update.sh`)
-- `config/` — nvim, and config for the prompt and cog loader
-- `dotfiles/` — the files that get linked into `$HOME` (gitconfig, inputrc,
-  tmux.conf.local, .hammerspoon)
+- `bashrc.bash` — the tracked shell entrypoint. `~/.bashrc` stays a local file
+  with one `source .../bashrc.bash` line, so tools that append to `~/.bashrc`
+  never touch the repo. Host-specific settings and secrets go in `~/.bash_private`.
+- `cogs/` — sourced bash modules loaded by sbc, one per topic
+- `bin/` — standalone scripts, linked into `~/bin`
+- `config/` — each entry is linked into `~/.config/` (git, nvim, sbc, sbp)
+- `dotfiles/` — each entry is linked into `$HOME` with a leading dot (gitrc,
+  inputrc, hushlogin, tmux.conf.local, .hammerspoon)
 - `packages/` — brew config, keyboard layouts, bootstrap
 
 ## Commands
@@ -46,9 +47,13 @@ There is no test suite.
 - **There are no submodules.** nvim plugins are vim-plug managed: declared in
   `config/nvim/init.vim`, cloned at runtime into `config/nvim/plugged/`, which
   is gitignored. Third-party plugin code is never tracked in this repo.
-- The README says `bin/install_dotfiles.sh`; the tracked file is
-  `install_dotfiles.bash`.
-- Bash standards, enforced by pre-commit: `#!/usr/bin/env bash`, `set -e`, `[[`
-  not `[`, `$()` not backticks, `local` in functions, no emojis, 2-space indent.
-  shellcheck runs on `*.bash`; shfmt with `-w -s -i 2`.
+- Git config lives in `config/git/config` (read via `~/.config/git/config`).
+  `~/.gitconfig` is a local, untracked file: `git config --global` and
+  `gh auth setup-git` write there. Never link it into the repo.
+- Executable scripts (`bin/`, installers) use `#!/usr/bin/env bash` and
+  `set -euo pipefail`. Sourced files (cogs, `*.conf`, `bashrc.bash`) have no
+  shebang and no `set -e`; they start with `# shellcheck shell=bash`.
+- Must work on Linux and macOS: no GNU-only flags (`stat -c`, `tac`,
+  `find -printf`, `sed -i` without suffix) in cogs or scripts.
+- pre-commit runs shellcheck, shfmt (`-s -i 2`) and `bash -n` on every shell file.
 - Personal, untracked notes belong in `CLAUDE.local.md`, which is gitignored.

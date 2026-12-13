@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 
 # Set default MRG_TEAMS_PATH if not already set
 export MRG_TEAMS_PATH="${MRG_TEAMS_PATH:-$HOME/Documents/mgr}"
@@ -154,7 +154,7 @@ function mgr() { # Management helper
     local previous_ladder_file
 
     # Find the most recent ladder file
-    previous_ladder_file=$(find "$ladder_dir" -name "*.yaml" -type f -exec stat -c "%m %N" {} \; 2>/dev/null | sort -nr | cut -d "'" -f 2 | head -n 1)
+    previous_ladder_file=$(find "$ladder_dir" -name "*.yaml" -type f 2>/dev/null | sort | tail -n 1)
 
     mkdir -p "$ladder_dir"
 
@@ -200,7 +200,7 @@ function _mgr() { # Simple bash completion for mgr commands only
   if [[ $COMP_CWORD -eq 1 ]]; then
     # Complete the command names
     local commands=('1v1' 'ladder' 'debug')
-    COMPREPLY=($(compgen -W "${commands[*]}" -- "$cur"))
+    mapfile -t COMPREPLY < <(compgen -W "${commands[*]}" -- "$cur")
   else
     # No completion for employee names - user will use FZF instead
     COMPREPLY=()
