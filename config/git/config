@@ -52,8 +52,6 @@
 [includeIf "gitdir:~/src/brujoand/"]
   path = ~/.gitrc/git-brujoand
 
-[init]
-  templatedir = ~/.gitrc/template
 [pull]
   rebase = false
 [filter "lfs"]
