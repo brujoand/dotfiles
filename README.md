@@ -1,6 +1,6 @@
 # Dotfiles, for fun and non-profit
 
-run ```bin/install_dotfiles.sh``` to get sauce.
+Run `./install_dotfiles.bash` to get sauce. It is idempotent and safe to re-run.
 
 ### OSX
     - Install homebrew (http://brew.sh/)
